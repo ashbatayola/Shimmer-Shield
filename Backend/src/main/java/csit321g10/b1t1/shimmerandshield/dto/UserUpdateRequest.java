@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** Password is optional on update: leave it out (or null) to keep the current one. */
 public record UserUpdateRequest(
         @NotBlank(message = "Full name is required") String fullName,
         @NotBlank(message = "Email is required") @Email(message = "Email is not valid") String email,
