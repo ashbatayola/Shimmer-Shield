@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface DamageRecordRepository extends JpaRepository<DamageRecordEntity, Long> {
 
-    List<DamageRecordEntity> findByBookingId(Long bookingId);
+    List<DamageRecordEntity> findByBooking_BookingId(Long bookingId);
 }

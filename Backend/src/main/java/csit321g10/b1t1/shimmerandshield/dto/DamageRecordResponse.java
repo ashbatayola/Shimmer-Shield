@@ -6,7 +6,7 @@ public record DamageRecordResponse(Long damageId, Long bookingId, String damageP
                                    String damageLabel, String description) {
 
     public static DamageRecordResponse from(DamageRecordEntity d) {
-        return new DamageRecordResponse(d.getDamageId(), d.getBookingId(), d.getDamagePhoto(),
+        return new DamageRecordResponse(d.getDamageId(), d.getBooking().getBookingId(), d.getDamagePhoto(),
                 d.getDamageLabel(), d.getDescription());
     }
 }

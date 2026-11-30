@@ -1,10 +1,11 @@
 package csit321g10.b1t1.shimmerandshield.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import csit321g10.b1t1.shimmerandshield.entity.ProgressStage;
 import jakarta.validation.constraints.NotNull;
 
 public record ProgressUpdateCreateRequest(
         @NotNull(message = "Booking id is required") Long bookingId,
-        @NotBlank(message = "Stage is required") String stage
+        @NotNull(message = "Updated by (staff id) is required") Long updatedBy,
+        @NotNull(message = "Stage is required") ProgressStage stage
 ) {
 }

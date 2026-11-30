@@ -11,9 +11,10 @@ public class DamageRecordEntity {
     @Column(name = "damage_id")
     private Long damageId;
 
-    // Plain FK column for now. Switch to @ManyToOne BookingEntity once BOOKING exists.
-    @Column(name = "booking_id", nullable = false)
-    private Long bookingId;
+    // FK -> booking.booking_id : "has"
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "booking_id", nullable = false)
+    private BookingEntity booking;
 
     @Column(name = "damage_photo", length = 500)
     private String damagePhoto; // photo URL or file path
@@ -27,8 +28,8 @@ public class DamageRecordEntity {
     public DamageRecordEntity() {
     }
 
-    public DamageRecordEntity(Long bookingId, String damagePhoto, String damageLabel, String description) {
-        this.bookingId = bookingId;
+    public DamageRecordEntity(BookingEntity booking, String damagePhoto, String damageLabel, String description) {
+        this.booking = booking;
         this.damagePhoto = damagePhoto;
         this.damageLabel = damageLabel;
         this.description = description;
@@ -37,8 +38,8 @@ public class DamageRecordEntity {
     public Long getDamageId() { return damageId; }
     public void setDamageId(Long damageId) { this.damageId = damageId; }
 
-    public Long getBookingId() { return bookingId; }
-    public void setBookingId(Long bookingId) { this.bookingId = bookingId; }
+    public BookingEntity getBooking() { return booking; }
+    public void setBooking(BookingEntity booking) { this.booking = booking; }
 
     public String getDamagePhoto() { return damagePhoto; }
     public void setDamagePhoto(String damagePhoto) { this.damagePhoto = damagePhoto; }

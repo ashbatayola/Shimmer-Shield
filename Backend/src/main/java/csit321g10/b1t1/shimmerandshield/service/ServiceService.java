@@ -66,6 +66,7 @@ public class ServiceService {
             throw new ResourceNotFoundException("Service not found with id " + id);
         }
         serviceRepository.deleteById(id);
+        serviceRepository.flush(); // surface FK violations here so they return 409
     }
 
     private ServiceEntity getOrThrow(Long id) {

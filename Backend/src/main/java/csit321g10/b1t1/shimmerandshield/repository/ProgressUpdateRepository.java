@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface ProgressUpdateRepository extends JpaRepository<ProgressUpdateEntity, Long> {
 
-    List<ProgressUpdateEntity> findByBookingIdOrderByUpdatedAtAsc(Long bookingId);
+    List<ProgressUpdateEntity> findByBooking_BookingIdOrderByUpdatedAtAsc(Long bookingId);
 }
