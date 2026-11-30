@@ -196,9 +196,9 @@ function Booking({ user }) {
           <SectionLabel>Service catalog</SectionLabel>
           {services === null && !error && <p>Loading services...</p>}
           {services !== null && services.length === 0 && (
-            <p>No services yet. The shop has not added any.</p>
+            <p>Services are not available right now. Please try again later.</p>
           )}
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {(services || []).map((s) => (
               <OptionButton
                 key={s.serviceId}
