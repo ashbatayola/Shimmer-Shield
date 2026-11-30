@@ -50,6 +50,9 @@ function Layout({ user, setUser }) {
               <NavLink to="/arrival" className={navClass}>
                 Condition on Arrival
               </NavLink>
+              <NavLink to="/tracking" className={navClass}>
+                Track my Vehicle
+              </NavLink>
             </>
           )}
         </nav>
