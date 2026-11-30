@@ -6,6 +6,8 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Booking from './pages/Booking'
 import Overview from './pages/Overview'
+import Inspection from './pages/Inspection'
+import Arrival from './pages/Arrival'
 import NotFound from './pages/NotFound'
 
 function App() {
@@ -34,7 +36,9 @@ function App() {
       <Route element={<Layout user={user} setUser={setUser} />}>
         <Route path="/" element={<Home user={user} />} />
         <Route path="/booking" element={<Booking user={user} />} />
+        <Route path="/arrival" element={<Arrival user={user} />} />
         <Route path="/overview" element={<Overview user={user} />} />
+        <Route path="/inspection" element={<Inspection user={user} />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

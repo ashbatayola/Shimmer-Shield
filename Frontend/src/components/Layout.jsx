@@ -34,13 +34,23 @@ function Layout({ user, setUser }) {
         {/* on phones the nav drops to its own row (order-3) */}
         <nav className="order-3 flex w-full gap-1.5 overflow-x-auto sm:order-none sm:w-auto sm:flex-1">
           {isStaff ? (
-            <NavLink to="/overview" className={navClass}>
-              Booking Overview
-            </NavLink>
+            <>
+              <NavLink to="/overview" className={navClass}>
+                Booking Overview
+              </NavLink>
+              <NavLink to="/inspection" className={navClass}>
+                Pre-Service Inspection
+              </NavLink>
+            </>
           ) : (
-            <NavLink to="/booking" className={navClass}>
-              Services &amp; Booking
-            </NavLink>
+            <>
+              <NavLink to="/booking" className={navClass}>
+                Services &amp; Booking
+              </NavLink>
+              <NavLink to="/arrival" className={navClass}>
+                Condition on Arrival
+              </NavLink>
+            </>
           )}
         </nav>
 
