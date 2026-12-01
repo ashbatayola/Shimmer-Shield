@@ -11,7 +11,7 @@ import TextArea from '../components/TextArea'
 import { request, jsonBody } from '../api'
 
 // empty form, gamit pag reset after add
-const EMPTY_FORM = { damageLabel: '', damagePhoto: '', description: '' }
+const EMPTY_FORM = { damageLabel: '', description: '' }
 
 function Inspection({ user }) {
   const navigate = useNavigate()
@@ -19,6 +19,8 @@ function Inspection({ user }) {
   const [bookings, setBookings] = useState(null) // null = still loading
   const [bookingId, setBookingId] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
+  const [photo, setPhoto] = useState(null) // the chosen photo file
+  const [fileKey, setFileKey] = useState(0) // change it to clear the file picker
   const [draft, setDraft] = useState([]) // damages added pero wala pa na save
   const [saved, setSaved] = useState([]) // damages na naa na sa backend
   const [reload, setReload] = useState(0) // add 1 to load the saved damages again
@@ -79,11 +81,18 @@ function Inspection({ user }) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
+  // keep the chosen file (or null if the person cancelled)
+  function handlePhoto(e) {
+    setPhoto(e.target.files[0] || null)
+  }
+
   // new vehicle chosen: the unsaved list belongs to the old one, so clear it
   function handleBooking(e) {
     setBookingId(Number(e.target.value))
     setDraft([])
     setForm(EMPTY_FORM)
+    setPhoto(null)
+    setFileKey(fileKey + 1)
     setMessage('')
     setError('')
   }
@@ -98,15 +107,20 @@ function Inspection({ user }) {
       return
     }
 
-    setDraft([...draft, form])
+    // preview is a temporary link so we can show the photo before it is uploaded
+    const preview = photo ? URL.createObjectURL(photo) : ''
+    setDraft([...draft, { ...form, photo: photo, preview: preview }])
+
     setForm(EMPTY_FORM)
+    setPhoto(null)
+    setFileKey(fileKey + 1)
   }
 
   function handleRemove(index) {
     setDraft(draft.filter((d, i) => i !== index))
   }
 
-  // send every unsaved damage to the backend, one by one
+  // upload the photos then send every unsaved damage to the backend, one by one
   async function handleSave() {
     setMessage('')
     setError('')
@@ -120,11 +134,22 @@ function Inspection({ user }) {
     let count = 0 // how many were saved already
     try {
       for (const d of draft) {
+        let photoUrl = ''
+
+        // 1. upload the photo first, the backend gives back its link
+        if (d.photo) {
+          const formData = new FormData()
+          formData.append('file', d.photo)
+          const uploaded = await request('/api/uploads', { method: 'POST', body: formData })
+          photoUrl = uploaded.url
+        }
+
+        // 2. save the damage record with that link
         await request(
           '/api/damage-records',
           jsonBody('POST', {
             bookingId: bookingId,
-            damagePhoto: d.damagePhoto,
+            damagePhoto: photoUrl,
             damageLabel: d.damageLabel,
             description: d.description,
           }),
@@ -175,14 +200,23 @@ function Inspection({ user }) {
               ))}
             </select>
 
-            <Field
-              label="Damage photo (link)"
-              name="damagePhoto"
-              type="text"
-              value={form.damagePhoto}
-              onChange={handleChange}
-              placeholder="https://..."
-            />
+            <div className="mb-3">
+              <label
+                htmlFor="damagePhoto"
+                className="mb-1.5 block text-[11px] font-extrabold uppercase tracking-widest"
+              >
+                Damage photo
+              </label>
+              <input
+                key={fileKey}
+                id="damagePhoto"
+                type="file"
+                accept="image/*"
+                onChange={handlePhoto}
+                className="w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand file:px-6 file:py-2.5 file:font-bold file:text-white"
+              />
+            </div>
+
             <Field
               label="Damage label"
               name="damageLabel"
@@ -223,7 +257,7 @@ function Inspection({ user }) {
             {draft.map((d, index) => (
               <DamageItem
                 key={'draft-' + index}
-                photo={d.damagePhoto}
+                photo={d.preview}
                 label={d.damageLabel}
                 description={d.description}
                 onRemove={() => handleRemove(index)}
