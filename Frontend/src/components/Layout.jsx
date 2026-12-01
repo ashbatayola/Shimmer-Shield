@@ -29,7 +29,7 @@ function Layout({ user, setUser }) {
   return (
     <div>
       <header className="flex flex-wrap items-center gap-2 bg-blush px-3 py-2 sm:gap-4 sm:px-6">
-        <img src="/logo.png" alt="Shimmer & Shield" className="h-12 w-auto" />
+        <img src="/logo.svg" alt="Shimmer & Shield" className="h-12 w-auto" />
 
         {/* on phones the nav drops to its own row (order-3) */}
         <nav className="order-3 flex w-full gap-1.5 overflow-x-auto sm:order-none sm:w-auto sm:flex-1">

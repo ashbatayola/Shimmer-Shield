@@ -60,20 +60,20 @@ function Register({ setUser }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="flex flex-1 flex-col md:grid md:grid-cols-[1.1fr_1fr]">
-        <div className="px-5 pt-5 text-neutral-300 md:px-10 md:pb-8 md:pt-6">
-          <img src="/logo.png" alt="Shimmer & Shield" className="mb-5 w-28 md:mb-16 md:w-40" />
-          <h2 className="font-display text-5xl font-black italic leading-[0.95] md:text-7xl">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:grid md:grid-cols-2 md:items-center md:gap-12 md:px-10">
+        <div className="px-5 pt-5 text-neutral-300 md:px-0 md:py-8">
+          <img src="/logo.svg" alt="Shimmer & Shield" className="mb-5 w-36 md:mb-10 md:w-56" />
+          <h2 className="font-display text-5xl font-normal italic leading-[1.05] tracking-wide md:text-7xl">
             Book it,
             <br />
             Document it,
             <br />
             <span className="text-[#ff1f26]">Track it!</span>
           </h2>
-          <p className="mt-4 max-w-md text-base md:text-lg">Create a customer account to reserve a slot and follow your vehicle until pickup.</p>
+          <p className="mt-4 max-w-md text-base md:text-lg">Create a customer account now!</p>
         </div>
 
-        <div className="flex items-center justify-center p-5 md:p-6">
+        <div className="flex items-center justify-center p-5 md:justify-end md:p-0">
           <Card className="w-full max-w-md">
             <form onSubmit={handleSubmit}>
               <h2 className="mb-2.5 text-2xl font-bold">Create account</h2>
