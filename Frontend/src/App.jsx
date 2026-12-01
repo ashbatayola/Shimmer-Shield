@@ -7,6 +7,7 @@ import Register from './pages/Register'
 import Booking from './pages/Booking'
 import Overview from './pages/Overview'
 import Inspection from './pages/Inspection'
+import JobBoard from './pages/JobBoard'
 import Arrival from './pages/Arrival'
 import Tracking from './pages/Tracking'
 import NotFound from './pages/NotFound'
@@ -41,6 +42,7 @@ function App() {
         <Route path="/tracking" element={<Tracking user={user} />} />
         <Route path="/overview" element={<Overview user={user} />} />
         <Route path="/inspection" element={<Inspection user={user} />} />
+        <Route path="/jobs" element={<JobBoard user={user} />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

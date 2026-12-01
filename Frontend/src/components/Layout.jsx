@@ -41,6 +41,9 @@ function Layout({ user, setUser }) {
               <NavLink to="/inspection" className={navClass}>
                 Pre-Service Inspection
               </NavLink>
+              <NavLink to="/jobs" className={navClass}>
+                Job Board
+              </NavLink>
             </>
           ) : (
             <>
