@@ -7,7 +7,7 @@ import PageHead from '../components/PageHead'
 import ProgressStepper from '../components/ProgressStepper'
 import { request, jsonBody } from '../api'
 
-// same order as the backend's ProgressStage
+// The stage list is the same as the customer page expect log cause staff dont see the history
 const STAGES = [
   { value: 'RECEIVED', label: 'Received' },
   { value: 'PREP_AND_WASH', label: 'Prep & wash' },
@@ -30,19 +30,20 @@ function formatDate(iso) {
 function JobBoard({ user }) {
   const navigate = useNavigate()
 
-  const [bookings, setBookings] = useState(null) // null = still loading
+  const [bookings, setBookings] = useState(null) // all bookings, null = still loading
   const [updates, setUpdates] = useState([]) // every progress update of every booking
-  const [reload, setReload] = useState(0) // add 1 to load everything again
-  const [busyId, setBusyId] = useState(null) // booking that is being moved right now
+  const [reload, setReload] = useState(0) // loads everything again
+  const [busyId, setBusyId] = useState(null) 
+  // booking that is being moved right now. stops staff from clicking twice
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  // customers do not belong here
+  // check sa role, staff should be here, customers should not
   useEffect(() => {
     if (user && user.role !== 'STAFF') navigate('/booking')
   }, [user, navigate])
 
-  // load the confirmed bookings and their progress
+  // when the page opens, it askes the BE for all the updates and booking and stores them
   useEffect(() => {
     if (!user || user.role !== 'STAFF') return
     let ignore = false
@@ -64,17 +65,18 @@ function JobBoard({ user }) {
     return () => {
       ignore = true
     }
-  }, [user, reload])
+  }, [user, reload]) //if staff click a button, it runs again and fetches latest data 
 
+  //the safety check 
   if (!user || user.role !== 'STAFF') return null
 
-  // move the vehicle to its next stage (the backend only accepts the stage in order)
-  async function handleMove(booking, next) {
-    setBusyId(booking.bookingId)
+  // move the vehicle to its next stage
+  async function handleMove(booking, next) { //runs when staff press the button
+    setBusyId(booking.bookingId) 
     setMessage('')
     setError('')
     try {
-      await request(
+      await request( //sends new progress update to BE
         '/api/progress-updates',
         jsonBody('POST', {
           bookingId: booking.bookingId,
@@ -90,7 +92,7 @@ function JobBoard({ user }) {
     setBusyId(null)
   }
 
-  // every booking with the index of its latest stage (-1 = not started)
+  // each bookings go thru the progress updates
   const jobs = (bookings || []).map((b) => {
     let current = -1
     updates.forEach((u) => {
@@ -101,7 +103,7 @@ function JobBoard({ user }) {
     return { booking: b, current: current }
   })
 
-  // jobs still in the shop first, finished ones last; then by date
+  // puts unfinished jobs at the top and finished ones at the bottom
   jobs.sort((a, b) => {
     const aDone = a.current === STAGES.length - 1 ? 1 : 0
     const bDone = b.current === STAGES.length - 1 ? 1 : 0
@@ -122,8 +124,10 @@ function JobBoard({ user }) {
       {bookings === null && !error && <p className="text-white">Loading...</p>}
       {bookings !== null && bookings.length === 0 && <Card>No confirmed bookings yet.</Card>}
 
+
+      //if there is no next stage, the job is done
       {jobs.map(({ booking: b, current }) => {
-        const next = STAGES[current + 1] // undefined when the vehicle is already ready for pickup
+        const next = STAGES[current + 1] //the next stage after the current one 
 
         let badgeText = 'IN PROGRESS'
         let badgeStyle = 'bg-[#111] text-[#ffdd57]'
@@ -133,7 +137,8 @@ function JobBoard({ user }) {
         } else if (!next) {
           badgeText = 'DONE'
         }
-
+        
+        //each job gets a card that shows its details and progress bar
         return (
           <Card key={b.bookingId} className="mb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
