@@ -1,5 +1,5 @@
 // Backend address comes from the .env file (VITE_API_URL)
-export const API = import.meta.env.VITE_API_URL || 'https://localhost:8080'
+export const API = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
 // One place for fetch + error handling so every page stays short.
 // Returns the JSON body, or throws an Error with a message we can show.
