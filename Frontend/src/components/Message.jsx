@@ -1,3 +1,4 @@
+//red or green banner. appears only when there's error or success message. 
 const styles = {
   ok: 'bg-green-100 text-green-900',
   no: 'bg-red-100 text-red-900',
