@@ -10,7 +10,7 @@ import SectionLabel from '../components/SectionLabel'
 import TextArea from '../components/TextArea'
 import { request, jsonBody } from '../api'
 
-// empty form, gamit pag reset after add
+// Initial empty form state used to reset inputs after submission.
 const EMPTY_FORM = { damageLabel: '', description: '' }
 
 function Inspection({ user }) {
@@ -28,12 +28,12 @@ function Inspection({ user }) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  // customers do not belong here
+  // Not for Customers. Only Staff can see this page, so redirect if not.
   useEffect(() => {
     if (user && user.role !== 'STAFF') navigate('/booking')
   }, [user, navigate])
 
-  // load the confirmed bookings (the vehicles waiting for inspection)
+   // Load confirmed bookings on page load
   useEffect(() => {
     let ignore = false
 
@@ -55,7 +55,7 @@ function Inspection({ user }) {
     }
   }, [])
 
-  // load the saved damages of the chosen booking
+  // Load saved damages for the selected booking (if any) and show any errors. Also reload after saving new damages.
   useEffect(() => {
     if (bookingId === null) return
     let ignore = false
@@ -75,18 +75,20 @@ function Inspection({ user }) {
     }
   }, [bookingId, reload])
 
+   // Hide page until user is confirmed as a staff member.
   if (!user || user.role !== 'STAFF') return null
 
+  // Update the form state when an input changes
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  // keep the chosen file (or null if the person cancelled)
+  // Update the photo state when a file is chosen
   function handlePhoto(e) {
     setPhoto(e.target.files[0] || null)
   }
 
-  // new vehicle chosen: the unsaved list belongs to the old one, so clear it
+  // Update the selected booking and reset the form, photo, and draft damages when a new booking is chosen
   function handleBooking(e) {
     setBookingId(Number(e.target.value))
     setDraft([])
@@ -97,7 +99,7 @@ function Inspection({ user }) {
     setError('')
   }
 
-  // add to the unsaved list (nothing goes to the backend yet)
+  // Add the current form and photo to the draft damages list, then reset the form and photo states. Show an error if the damage label is empty.
   function handleAdd() {
     setMessage('')
     setError('')
@@ -115,12 +117,12 @@ function Inspection({ user }) {
     setPhoto(null)
     setFileKey(fileKey + 1)
   }
-
+  // Remove a draft damage from the list by its index
   function handleRemove(index) {
     setDraft(draft.filter((d, i) => i !== index))
   }
 
-  // upload the photos then send every unsaved damage to the backend, one by one
+  // Upload photos, save draft damages with URLs, surface status/errors, and keep unsaved drafts
   async function handleSave() {
     setMessage('')
     setError('')
@@ -136,7 +138,7 @@ function Inspection({ user }) {
       for (const d of draft) {
         let photoUrl = ''
 
-        // 1. upload the photo first, the backend gives back its link
+        // 1. upload the photo first if there is one, and get the URL
         if (d.photo) {
           const formData = new FormData()
           formData.append('file', d.photo)
@@ -144,7 +146,7 @@ function Inspection({ user }) {
           photoUrl = uploaded.url
         }
 
-        // 2. save the damage record with that link
+         // 2. save the damage record with the photo URL (or empty string if no photo)
         await request(
           '/api/damage-records',
           jsonBody('POST', {
@@ -160,22 +162,22 @@ function Inspection({ user }) {
     } catch (err) {
       setError(err.message)
     }
-    // keep only the ones na wala ma save, para walay duplicate if mu try balik
-    setDraft(draft.slice(count))
+    // Remove the saved damages from the draft list, reload the saved damages, and reset the busy state.    setDraft(draft.slice(count))
     setReload(reload + 1)
     setBusy(false)
   }
 
-  // ignore saved damages that belong to another booking
+  // Filter saved damage records for the selected vehicle.
   const savedHere = saved.filter((d) => d.bookingId === bookingId)
 
   return (
+    // Centered page container with horizontal padding.
     <main className="mx-auto max-w-[1100px] px-4 pb-8">
       <PageHead
         title="Pre-Service Inspection"
         subtitle="Record existing damage before work begins. Customers can view but not edit."
       />
-
+       {/* Show error message if any, otherwise show success message. */}
       <Message text={error} type="no" />
       <Message text={message} type="ok" />
 
@@ -184,21 +186,26 @@ function Inspection({ user }) {
         <Card>No confirmed bookings waiting for inspection.</Card>
       )}
 
-      {bookings !== null && bookings.length > 0 && (
+      {bookings !== null && bookings.length > 0 && (    // Show the booking selection, form, and damage record only if there are confirmed bookings
         <div className="grid items-start gap-4 md:grid-cols-2">
+          {/*Left column: booking selection and form to add new damages*/}
           <Card>
             <SectionLabel>Vehicle</SectionLabel>
+             {/*Vehicle selector: triggers handleBooking on selection */}
             <select
               value={bookingId}
               onChange={handleBooking}
               className="mb-3 w-full rounded-lg border border-neutral-400 bg-white p-2.5 text-neutral-900"
             >
+              {/* Options for each confirmed booking */}
               {bookings.map((b) => (
                 <option key={b.bookingId} value={b.bookingId}>
                   #{b.bookingId} · {b.customerName} · {b.vehicleType} · {b.bookingDate}
                 </option>
               ))}
             </select>
+             {/* Photo picker. accept="image/*" allows pictures only. The key
+                changes after each add, which clears the picker. */}
 
             <div className="mb-3">
               <label
@@ -216,6 +223,7 @@ function Inspection({ user }) {
                 className="w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand file:px-6 file:py-2.5 file:font-bold file:text-white"
               />
             </div>
+             {/* Controlled damage label input synced with form state */}
 
             <Field
               label="Damage label"
@@ -225,6 +233,7 @@ function Inspection({ user }) {
               onChange={handleChange}
               placeholder="e.g. Scratch on rear bumper"
             />
+            {/* Controlled damage description input synced with form state */}
             <TextArea
               label="Description"
               name="description"
@@ -232,17 +241,17 @@ function Inspection({ user }) {
               onChange={handleChange}
               placeholder="Where it is and how big it is."
             />
-
+             {/* Add to record button */}
             <Button onClick={handleAdd}>Add to record</Button>
           </Card>
-
+          {/*Right column: saved and unsaved damage records, with save button */}
           <Card>
             <h3 className="mb-2.5 text-lg font-bold">Damage record</h3>
-
+            {/*Show a message if there are no saved or unsaved damages yet. Otherwise, show the saved and unsaved damages in separate sections.*/}
             {savedHere.length === 0 && draft.length === 0 && (
               <p className="mb-3">No damage added yet.</p>
             )}
-
+            {/*Show saved damages if any, and unsaved draft damages if any, with a save button at the bottom.*/}
             {savedHere.length > 0 && <SectionLabel>Saved</SectionLabel>}
             {savedHere.map((d) => (
               <DamageItem
@@ -252,7 +261,7 @@ function Inspection({ user }) {
                 description={d.description}
               />
             ))}
-
+            {/*Show saved damages if any, and unsaved draft damages if any, with a save button at the bottom.*/}
             {draft.length > 0 && <SectionLabel>Not saved yet</SectionLabel>}
             {draft.map((d, index) => (
               <DamageItem
@@ -263,12 +272,13 @@ function Inspection({ user }) {
                 onRemove={() => handleRemove(index)}
               />
             ))}
-
+            {/*Save button: disabled if busy, shows "Saving..." while saving.*/}
             <div className="mt-3">
               <Button full disabled={busy} onClick={handleSave}>
                 {busy ? 'Saving...' : 'Save damage record'}
               </Button>
             </div>
+            {/*Note about leaving the damage record empty if there is no existing damage.*/}
             <small className="mt-2 block text-neutral-600">
               Leave it empty if the vehicle has no existing damage.
             </small>
